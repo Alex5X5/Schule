@@ -6,7 +6,7 @@ from Programms.MDbMonitor.App.Models.Departure import Departure
 
 from Programms.MDbMonitor.Frontend.ViewModels.DepartureTableModel import DepartureTableModel
 
-from libs.DependencyInjection import ServiceCollection
+from Programms.MDbMonitor.libs.DependencyInjection import ServiceCollection
 
 class DepartureTable(tkinter.Frame):
 

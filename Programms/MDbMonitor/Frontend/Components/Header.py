@@ -5,7 +5,7 @@ from ttkwidgets.autocomplete import AutocompleteCombobox
 
 from Programms.MDbMonitor.Frontend.ViewModels.HeaderModel import HeaderModel
 
-from libs.DependencyInjection import ServiceCollection
+from Programms.MDbMonitor.libs.DependencyInjection import ServiceCollection
 
 class Header(tkinter.Frame):
 

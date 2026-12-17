@@ -1,6 +1,6 @@
 from Programms.MDbMonitor.Api.Models.Location import Location as api_Location
 from Programms.MDbMonitor.App.Models.Location import Location
-from libs.DependencyInjection import DpiEntryPoint
+from Programms.MDbMonitor.libs.DependencyInjection import DpiEntryPoint
 
 
 class LocationMapper:

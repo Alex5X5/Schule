@@ -5,7 +5,7 @@ from Programms.MDbMonitor.Api.Models.Line import Line
 from Programms.MDbMonitor.Api.Models.Location import Location
 from Programms.MDbMonitor.Api.Models.Station import Station
 from Programms.MDbMonitor.Shared.Configuration import Configuration
-from libs.DependencyInjection import DpiEntryPoint
+from Programms.MDbMonitor.libs.DependencyInjection import DpiEntryPoint
 
 
 class ApiService:

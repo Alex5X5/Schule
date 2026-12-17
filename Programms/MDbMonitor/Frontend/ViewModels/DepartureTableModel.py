@@ -1,4 +1,4 @@
-from libs.DependencyInjection import DpiEntryPoint, ServiceCollection
+from Programms.MDbMonitor.libs.DependencyInjection import DpiEntryPoint, ServiceCollection
 
 from Programms.MDbMonitor.App.Services.DepartureService import DepartureService
 from Programms.MDbMonitor.App.Services.StationService import StationService

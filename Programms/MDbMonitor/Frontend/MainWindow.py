@@ -1,7 +1,7 @@
 import tkinter
 
 from Programms.MDbMonitor.Frontend.Views.MainView import MainView
-from libs.DependencyInjection import ServiceCollection
+from Programms.MDbMonitor.libs.DependencyInjection import ServiceCollection
 
 
 class MainWindow(tkinter.Tk):

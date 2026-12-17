@@ -5,7 +5,7 @@ from Programms.MDbMonitor.App.Mapping.StationMapper import StationMapper
 
 from Programms.MDbMonitor.Api.Services.ApiService import ApiService
 
-from libs.DependencyInjection import DpiEntryPoint
+from Programms.MDbMonitor.libs.DependencyInjection import DpiEntryPoint
 
 class StationService:
 

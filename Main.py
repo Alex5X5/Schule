@@ -1,4 +1,5 @@
 import os.path
+from os import close
 
 import PathService
 from Services.GeneratorService import GeneratorService
@@ -20,7 +21,10 @@ def __run(module_number:str):
         print('starting Run.py')
         working_dir:str = os.path.dirname(path)
         with chdir(working_dir):
-            exec(text)
+            try:
+                exec(text)
+            except KeyboardInterrupt:
+                close(0)
 
 
 def __get_module(path_to_check: str) -> str:

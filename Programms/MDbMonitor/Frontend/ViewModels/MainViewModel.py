@@ -1,6 +1,6 @@
 import tkinter
 
-from libs.DependencyInjection import DpiEntryPoint
+from Programms.MDbMonitor.libs.DependencyInjection import DpiEntryPoint
 
 class MainViewModel:
 

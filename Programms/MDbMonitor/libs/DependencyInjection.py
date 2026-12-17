@@ -1,4 +1,5 @@
 import functools
+from enum import Enum
 
 from typing import Any, Type, Callable
 from inspect import signature
@@ -34,9 +35,9 @@ class DpiEntryPoint:
 
 class Implementation(ABC):
 
-    def __init__(self, object_type:Type, implementation_type:Type, collection:'ServiceCollection'):
-        self.implementation_type = implementation_type
-        self.object_type = object_type
+    def __init__(self, service_type:Type, registered_type:Type, collection:'ServiceCollection'):
+        self.service_type = service_type
+        self.registered_type = registered_type
         self.collection = collection
 
     @abstractmethod
@@ -70,6 +71,9 @@ class Implementation(ABC):
                 return instance
         raise RuntimeError(f"unable to construct the type '{cls_t.__name__}'")
 
+class Lifetime(Enum):
+    TRANSIENT = "transient"
+    SINGLETON = "singleton"
 
 class SingletonImplementation(Implementation):
 
@@ -80,7 +84,7 @@ class SingletonImplementation(Implementation):
     def get_service(self) -> Any:
         if self.__singleton is not None:
             return self.__singleton
-        self.__singleton = self.build_service(self.object_type)
+        self.__singleton = self.build_service(self.service_type)
         return self.__singleton
 
 
@@ -90,7 +94,7 @@ class TransientImplementation(Implementation):
         super().__init__(object_type, implementation_type, collection)
 
     def get_service(self) -> Any:
-        service = self.build_service(self.object_type)
+        service = self.build_service(self.service_type)
         return service
 
 
@@ -98,29 +102,49 @@ class ServiceCollection:
 
     def __init__(self):
         self.__services:dict[Type,Implementation] = {}
-        self.register_singleton_instance(self)
+        self._register(SingletonImplementation(ServiceCollection, ServiceCollection, self, self))
 
-    def register_singleton(self, cls_t:Type):
-        self.register_singleton_for_type(cls_t, cls_t)
+    def bind(self, reg_t:Type) -> 'BindingContext':
+        return BindingContext(self, reg_t)
 
-    def register_singleton_for_type(self, cls_t:Type, reg_t:Type):
-        implementation = SingletonImplementation(cls_t, reg_t, self)
-        self.__services[implementation.implementation_type] = implementation
+    def _register(self, implementation:Implementation):
+        self.__services[implementation.registered_type] = implementation
 
-    def register_singleton_instance(self, instance:Any):
-        implementation = SingletonImplementation(instance.__class__, instance.__class__, self, instance)
-        self.__services[implementation.implementation_type] = implementation
-
-    def register_transient(self, cls_t:Type):
-        self.register_singleton_for_type(cls_t, cls_t)
-
-    def register_transient_for_type(self, cls_t:Type, reg_t:Type):
-        implementation = TransientImplementation(cls_t, reg_t, self)
-        self.__services[implementation.implementation_type] = implementation
+    def _unregister(self, implementation:Implementation):
+        self.__services[implementation.registered_type] = None
 
     def get_service(self, t:Type) -> Any | None:
         implementation = self.__services.get(t)
         if implementation is None:
             raise RuntimeError(f"no service for '{t.__name__}' was registered")
-        service = implementation.get_service()
-        return service
+        return implementation.get_service()
+
+class BindingContext:
+
+    def __init__(self, collection:'ServiceCollection', cls_t:Type):
+        self.__collection: 'ServiceCollection' = collection
+
+        self.implementation_type: Type = cls_t
+        self.registered_type: Type = cls_t
+        self.kind: Lifetime = Lifetime.TRANSIENT
+
+        self.commited_implementation: Implementation = TransientImplementation(self.implementation_type, self.registered_type, self.__collection)
+        collection._register(self.commited_implementation)
+
+    def as_singleton(self) -> 'BindingContext':
+        self.__collection._unregister(self.commited_implementation)
+        self.commited_implementation = SingletonImplementation(self.commited_implementation.service_type, self.commited_implementation.registered_type, self.__collection)
+        self.__collection._register(self.commited_implementation)
+        return self
+
+    def as_transient(self) -> 'BindingContext':
+        self.__collection._unregister(self.commited_implementation)
+        self.commited_implementation = TransientImplementation(self.commited_implementation.service_type, self.commited_implementation.registered_type, self.__collection)
+        self.__collection._register(self.commited_implementation)
+        return self
+
+    def to(self, reg_t:Type) -> 'BindingContext':
+        self.__collection._unregister(self.commited_implementation)
+        self.commited_implementation.registered_type = reg_t
+        self.__collection._register(self.commited_implementation)
+        return self
