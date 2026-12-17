@@ -33,6 +33,11 @@ class DpiEntryPoint:
         return wrapper
 
 
+class Lifetime(Enum):
+    TRANSIENT = "transient"
+    SINGLETON = "singleton"
+
+
 class Implementation(ABC):
 
     def __init__(self, service_type:Type, registered_type:Type, collection:'ServiceCollection'):
@@ -70,10 +75,6 @@ class Implementation(ABC):
                 entry_point(instance, *prams_to_use)
                 return instance
         raise RuntimeError(f"unable to construct the type '{cls_t.__name__}'")
-
-class Lifetime(Enum):
-    TRANSIENT = "transient"
-    SINGLETON = "singleton"
 
 class SingletonImplementation(Implementation):
 
